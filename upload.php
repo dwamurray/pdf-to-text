@@ -74,12 +74,12 @@ if (!file_exists($autoload)) {
 
 require_once $autoload;
 
-use Smalot\PdfParser\Parser;
+use PrinsFrank\PdfParser\PdfParser;
 
 try {
-    $parser = new Parser();
-    $pdf = $parser->parseFile($pdfPath);
-    $text = $pdf->getText();
+    $parser = new PdfParser();
+    $document = $parser->parseFile($pdfPath);
+    $text = $document->getText();
 
     if (empty(trim($text))) {
         unlink($pdfPath);
