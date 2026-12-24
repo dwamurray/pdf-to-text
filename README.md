@@ -4,13 +4,13 @@ A simple web form for uploading PDF files and converting them to plain text file
 
 ## Features
 - Drag-and-drop or click-to-upload interface (using Dropzone.js)
-- Server-side text extraction with the `smalot/pdfparser` PHP library
+- Server-side text extraction with the `prinsfrank/pdfparser` PHP library (modern, faster, and more robust than older alternatives)
 - Downloadable `.txt` files
 - Supports multiple files
 - Basic file size and type validation
 
 ## Requirements
-- PHP 7.4+ (8.x recommended)
+- PHP 8.2+
 - Composer
 - A web server (Apache, Nginx, or PHP built-in server)
 
