@@ -77,31 +77,48 @@
             dictDefaultMessage: "Drop PDFs here",
             init: function() {
                 this.on("success", function(file, response) {
+                    // Ensure response is parsed as object
+                    let data = response;
+                    if (typeof response === 'string') {
+                        try {
+                            data = JSON.parse(response);
+                        } catch (e) {
+                            data = { success: false, error: 'Invalid server response' };
+                        }
+                    }
+
                     const results = document.getElementById("results");
-                    if (response.success) {
+                    if (data && data.success) {
                         const item = document.createElement("div");
                         item.className = "result-item";
                         item.innerHTML = `
                             <div>
-                                <strong>${response.original_name}</strong><br>
-                                <small>Extracted successfully</small>
+                                <strong>${data.original_name}</strong><br>
+                                <small>Extracted successfully (${data.text_length || 0} chars)</small>
                             </div>
-                            <a href="${response.download_url}" class="download-btn" download>Download .txt</a>
+                            <a href="${data.download_url}" class="download-btn" download>Download .txt</a>
                         `;
                         results.appendChild(item);
                     } else {
                         const item = document.createElement("div");
                         item.className = "result-item error";
-                        item.textContent = response.error || "Failed to process " + file.name;
+                        item.textContent = (data && data.error) ? data.error : ("Failed to process " + file.name);
                         results.appendChild(item);
                     }
                 });
 
-                this.on("error", function(file, errorMessage) {
+                this.on("error", function(file, errorMessage, xhr) {
                     const results = document.getElementById("results");
                     const item = document.createElement("div");
                     item.className = "result-item error";
-                    item.textContent = "Error with " + file.name + ": " + errorMessage;
+                    let msg = errorMessage;
+                    if (xhr && xhr.responseText) {
+                        try {
+                            const data = JSON.parse(xhr.responseText);
+                            if (data.error) msg = data.error;
+                        } catch (e) {}
+                    }
+                    item.textContent = "Error with " + file.name + ": " + msg;
                     results.appendChild(item);
                 });
             }
