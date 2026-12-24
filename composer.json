@@ -4,6 +4,13 @@
     "require": {
         "prinsfrank/pdfparser": "^1.0"
     },
+    "config": {
+        "policy": {
+            "advisories": {
+                "block": false
+            }
+        }
+    },
     "autoload": {
         "psr-4": {}
     }
