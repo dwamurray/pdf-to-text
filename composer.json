@@ -1,5 +1,5 @@
 {
-    "name": "pdf-to-text",
+    "name": "dwamurray/pdf-to-text",
     "description": "Simple web form to upload PDFs and convert them to downloadable text files",
     "require": {
         "smalot/pdfparser": "^2.0"
