@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF to Text Converter</title>
+    <link rel="stylesheet" href="https://unpkg.com/dropzone@5.9.3/dist/min/dropzone.min.css">
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        h1 { color: #333; text-align: center; }
+        .dropzone {
+            border: 2px dashed #007bff;
+            border-radius: 10px;
+            background: white;
+            padding: 40px;
+            text-align: center;
+            min-height: 200px;
+        }
+        .dz-message {
+            font-size: 1.2em;
+            color: #555;
+        }
+        #results {
+            margin-top: 30px;
+        }
+        .result-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .download-btn {
+            background: #28a745;
+            color: white;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .download-btn:hover { background: #218838; }
+        .error { color: #dc3545; }
+    </style>
+</head>
+<body>
+    <h1>PDF to Text Converter</h1>
+    <p style="text-align: center; color: #666;">Drag & drop PDF files or click to upload. Text will be extracted and available for download.</p>
+
+    <form action="upload.php" class="dropzone" id="pdf-dropzone">
+        <div class="dz-message">
+            Drop PDF files here or click to browse<br>
+            <small>(Max 10MB per file)</small>
+        </div>
+    </form>
+
+    <div id="results"></div>
+
+    <script src="https://unpkg.com/dropzone@5.9.3/dist/min/dropzone.min.js"></script>
+    <script>
+        Dropzone.autoDiscover = false;
+
+        const myDropzone = new Dropzone("#pdf-dropzone", {
+            url: "upload.php",
+            paramName: "file",
+            maxFilesize: 10, // MB
+            acceptedFiles: "application/pdf,.pdf",
+            addRemoveLinks: true,
+            dictDefaultMessage: "Drop PDFs here",
+            init: function() {
+                this.on("success", function(file, response) {
+                    const results = document.getElementById("results");
+                    if (response.success) {
+                        const item = document.createElement("div");
+                        item.className = "result-item";
+                        item.innerHTML = `
+                            <div>
+                                <strong>${response.original_name}</strong><br>
+                                <small>Extracted successfully</small>
+                            </div>
+                            <a href="${response.download_url}" class="download-btn" download>Download .txt</a>
+                        `;
+                        results.appendChild(item);
+                    } else {
+                        const item = document.createElement("div");
+                        item.className = "result-item error";
+                        item.textContent = response.error || "Failed to process " + file.name;
+                        results.appendChild(item);
+                    }
+                });
+
+                this.on("error", function(file, errorMessage) {
+                    const results = document.getElementById("results");
+                    const item = document.createElement("div");
+                    item.className = "result-item error";
+                    item.textContent = "Error with " + file.name + ": " + errorMessage;
+                    results.appendChild(item);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
