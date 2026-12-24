@@ -1,0 +1,6 @@
+uploads/
+outputs/
+vendor/
+.idea/
+*.log
+.DS_Store
