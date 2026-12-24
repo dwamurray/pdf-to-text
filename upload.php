@@ -76,14 +76,46 @@ require_once $autoload;
 
 use PrinsFrank\PdfParser\PdfParser;
 
-try {
-    $parser = new PdfParser();
-    $document = $parser->parseFile($pdfPath);
-    $text = $document->getText();
+function extractWithPdftotext($pdfPath) {
+    $cmd = 'pdftotext -enc UTF-8 -nopgbrk ' . escapeshellarg($pdfPath) . ' -';
+    $output = [];
+    $returnVar = 0;
+    exec($cmd, $output, $returnVar);
+    if ($returnVar !== 0) {
+        return null;
+    }
+    return implode("\n", $output);
+}
 
-    if (empty(trim($text))) {
+try {
+    $text = null;
+    $method = null;
+
+    // Try pure PHP parser first
+    try {
+        $parser = new PdfParser();
+        $document = $parser->parseFile($pdfPath);
+        $text = $document->getText();
+        if (!empty(trim($text))) {
+            $method = 'php';
+        }
+    } catch (Throwable $e) {
+        // Fall through to pdftotext
+        $text = null;
+    }
+
+    // Fallback to pdftotext if PHP parser failed or returned empty
+    if ($text === null || empty(trim($text))) {
+        $pdftotextResult = extractWithPdftotext($pdfPath);
+        if ($pdftotextResult !== null && !empty(trim($pdftotextResult))) {
+            $text = $pdftotextResult;
+            $method = 'pdftotext';
+        }
+    }
+
+    if ($text === null || empty(trim($text))) {
         unlink($pdfPath);
-        jsonError('No text could be extracted (may be a scanned/image-only PDF)');
+        jsonError('No text could be extracted (may be a scanned/image-only PDF, or pdftotext is not installed)');
     }
 
     // Save text file
@@ -99,7 +131,8 @@ try {
         'success' => true,
         'original_name' => $originalName,
         'download_url' => 'outputs/' . $txtFilename,
-        'text_length' => strlen($text)
+        'text_length' => strlen($text),
+        'method' => $method
     ]);
 
 } catch (Throwable $e) {
