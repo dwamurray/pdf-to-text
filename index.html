@@ -38,6 +38,7 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            position: relative;
         }
         .download-btn {
             background: #28a745;
@@ -49,6 +50,19 @@
         }
         .download-btn:hover { background: #218838; }
         .error { color: #dc3545; }
+        .dismiss-btn {
+            background: none;
+            border: none;
+            color: #999;
+            font-size: 1.4em;
+            cursor: pointer;
+            padding: 0 8px;
+            line-height: 1;
+            margin-left: 12px;
+        }
+        .dismiss-btn:hover {
+            color: #333;
+        }
     </style>
 </head>
 <body>
@@ -67,6 +81,14 @@
     <script src="https://unpkg.com/dropzone@5.9.3/dist/min/dropzone.min.js"></script>
     <script>
         Dropzone.autoDiscover = false;
+
+        function addResultItem(html, isError = false) {
+            const results = document.getElementById("results");
+            const item = document.createElement("div");
+            item.className = "result-item" + (isError ? " error" : "");
+            item.innerHTML = html + '<button class="dismiss-btn" title="Dismiss" onclick="this.parentElement.remove()">&times;</button>';
+            results.appendChild(item);
+        }
 
         const myDropzone = new Dropzone("#pdf-dropzone", {
             url: "upload.php",
@@ -87,30 +109,21 @@
                         }
                     }
 
-                    const results = document.getElementById("results");
                     if (data && data.success) {
-                        const item = document.createElement("div");
-                        item.className = "result-item";
-                        item.innerHTML = `
+                        addResultItem(`
                             <div>
                                 <strong>${data.original_name}</strong><br>
                                 <small>Extracted successfully (${data.text_length || 0} chars)</small>
                             </div>
                             <a href="${data.download_url}" class="download-btn" download>Download .txt</a>
-                        `;
-                        results.appendChild(item);
+                        `);
                     } else {
-                        const item = document.createElement("div");
-                        item.className = "result-item error";
-                        item.textContent = (data && data.error) ? data.error : ("Failed to process " + file.name);
-                        results.appendChild(item);
+                        const msg = (data && data.error) ? data.error : ("Failed to process " + file.name);
+                        addResultItem(`<span>${msg}</span>`, true);
                     }
                 });
 
                 this.on("error", function(file, errorMessage, xhr) {
-                    const results = document.getElementById("results");
-                    const item = document.createElement("div");
-                    item.className = "result-item error";
                     let msg = errorMessage;
                     if (xhr && xhr.responseText) {
                         try {
@@ -118,8 +131,7 @@
                             if (data.error) msg = data.error;
                         } catch (e) {}
                     }
-                    item.textContent = "Error with " + file.name + ": " + msg;
-                    results.appendChild(item);
+                    addResultItem(`<span>Error with ${file.name}: ${msg}</span>`, true);
                 });
             }
         });
